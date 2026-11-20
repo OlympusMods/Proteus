@@ -6,6 +6,7 @@ import com.github.olympus.proteus.client.ui.Glass;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
@@ -30,6 +31,7 @@ public final class GuiCanvas implements Canvas {
     private static final String SPRITES = "textures/gui/sprites/";
     private static final Map<String, Sprite> SPRITE_CACHE = new HashMap<>();
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
+    private static final ResourceLocation VIGNETTE = new ResourceLocation("minecraft", "textures/misc/vignette.png");
     private static final Map<String, ResourceLocation> EFFECT_ICONS = new HashMap<>();
 
     private GuiGraphics graphics;
@@ -252,6 +254,24 @@ public final class GuiCanvas implements Canvas {
     @Override
     public void tiled(String namespace, String path, int x, int y, int w, int h) {
         graphics.blit(new ResourceLocation(namespace, path), x, y, 0f, 0f, w, h, 32, 32);
+    }
+
+    @Override
+    public void vignette(float strength) {
+        float level = Math.max(0f, Math.min(1f, strength));
+        if (level <= 0f) {
+            return;
+        }
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        graphics.setColor(level, level, level, 1f);
+        graphics.blit(VIGNETTE, 0, 0, -90, 0f, 0f, width, height, width, height);
+        graphics.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
     }
 
     @Override

@@ -23,6 +23,7 @@ import net.minecraft.world.item.Items;
 
 public final class GuiCanvas implements Canvas {
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
+    private static final ResourceLocation VIGNETTE = ResourceLocation.withDefaultNamespace("textures/misc/vignette.png");
     private static final Map<String, ResourceLocation> EFFECT_ICONS = new HashMap<>();
 
     private GuiGraphics graphics;
@@ -169,6 +170,15 @@ public final class GuiCanvas implements Canvas {
     public void tiled(String namespace, String path, int x, int y, int w, int h) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, path);
         graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, 0f, 0f, w, h, 32, 32);
+    }
+
+    @Override
+    public void vignette(float strength) {
+        float level = Math.max(0f, Math.min(1f, strength));
+        if (level <= 0f) {
+            return;
+        }
+        graphics.blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, ARGB.colorFromFloat(1f, level, level, level));
     }
 
     @Override

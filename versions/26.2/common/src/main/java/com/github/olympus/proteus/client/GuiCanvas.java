@@ -23,11 +23,14 @@ import net.minecraft.world.item.Items;
 
 public final class GuiCanvas implements Canvas {
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
+    private static final Identifier VIGNETTE = Identifier.withDefaultNamespace("textures/misc/vignette.png");
 
-    private static final Object PIPELINE = pipeline();
+    private static final Object PIPELINE = pipeline("GUI_TEXTURED");
+    private static final Object VIGNETTE_PIPELINE = pipeline("VIGNETTE");
     private static final Method BLIT_SPRITE = method("blitSprite", 6);
     private static final Method BLIT = method("blit", 10);
     private static final Method BLIT_TINTED = tinted();
+    private static final Method BLIT_COLORED = colored();
 
     private GuiGraphicsExtractor graphics;
     private Font font;
@@ -198,12 +201,24 @@ public final class GuiCanvas implements Canvas {
         }
     }
 
-    private static Object pipeline() {
+    private static Object pipeline(String name) {
         try {
-            return Class.forName("net.minecraft.client.renderer.RenderPipelines").getField("GUI_TEXTURED").get(null);
+            return Class.forName("net.minecraft.client.renderer.RenderPipelines").getField(name).get(null);
         } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Could not find the GUI textured pipeline", exception);
+            throw new IllegalStateException("Could not find the " + name + " pipeline", exception);
         }
+    }
+
+    private static Method colored() {
+        for (Method candidate : GuiGraphicsExtractor.class.getMethods()) {
+            Class<?>[] types = candidate.getParameterTypes();
+            if (candidate.getName().equals("blit") && types.length == 11
+                    && types[0].getSimpleName().equals("RenderPipeline") && types[1] == Identifier.class
+                    && types[10] == int.class) {
+                return candidate;
+            }
+        }
+        throw new IllegalStateException("GuiGraphicsExtractor.blit with a color was not found");
     }
 
     private static Method tinted() {
@@ -232,6 +247,21 @@ public final class GuiCanvas implements Canvas {
     @Override
     public void lift() {
         graphics.nextStratum();
+    }
+
+    @Override
+    public void vignette(float strength) {
+        float level = Math.max(0f, Math.min(1f, strength));
+        if (level <= 0f) {
+            return;
+        }
+        int channel = Math.round(level * 255f);
+        int color = 0xFF000000 | channel << 16 | channel << 8 | channel;
+        try {
+            BLIT_COLORED.invoke(graphics, VIGNETTE_PIPELINE, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, color);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not draw the vignette", exception);
+        }
     }
 
     @Override

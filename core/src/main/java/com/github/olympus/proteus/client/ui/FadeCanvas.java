@@ -179,6 +179,14 @@ public final class FadeCanvas implements Canvas {
     }
 
     @Override
+    public void vignette(float strength) {
+        float combined = alpha * strength;
+        if (combined > 0.01f) {
+            target.vignette(combined);
+        }
+    }
+
+    @Override
     public void glass(int x, int y, int w, int h, Glass glass) {
         float opacity = glass.opacity() * alpha;
         if (opacity <= 0.01f || w <= 0 || h <= 0) {

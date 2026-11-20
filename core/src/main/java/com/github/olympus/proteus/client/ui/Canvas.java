@@ -56,6 +56,9 @@ public interface Canvas {
     default void lift() {
     }
 
+    default void vignette(float strength) {
+    }
+
     default void glass(int x, int y, int w, int h, Glass glass) {
         Draw.round(this, x, y, w, h, glass.radius(), glass.fallbackColor());
     }
