@@ -6,8 +6,9 @@ final class MenuOptions {
     private static final int ROW = 20;
     private static final int GAP = 6;
     private static final String[] FLAGS = {Menus.TITLE_FLAG, Menus.PAUSE_FLAG, Menus.SCREENS_FLAG,
-            Menus.ROUND_ICONS_FLAG};
-    private static final String[] KEYS = {"title", "pause", "screens", "round_icons"};
+            Menus.ROUND_ICONS_FLAG, Menus.ANIMATE_TITLE_FLAG, Menus.ANIMATE_PAUSE_FLAG};
+    private static final String[] KEYS = {"title", "pause", "screens", "round_icons", "animate_title",
+            "animate_pause"};
 
     private MenuOptions() {
     }

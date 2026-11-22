@@ -25,6 +25,8 @@ public final class Menus {
     public static final String PAUSE_FLAG = "menus.pause";
     public static final String SCREENS_FLAG = "menus.screens";
     public static final String ROUND_ICONS_FLAG = "menus.round_icons";
+    public static final String ANIMATE_TITLE_FLAG = "menus.animate_title";
+    public static final String ANIMATE_PAUSE_FLAG = "menus.animate_pause";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("proteus");
     private static final Set<String> GLYPHS = Set.of("narrator.button.language", "narrator.button.accessibility",
@@ -121,6 +123,17 @@ public final class Menus {
         return Kind.NONE;
     }
 
+    static boolean animated(Kind kind, UiPrefs prefs) {
+        if (!prefs.animations()) {
+            return false;
+        }
+        return switch (kind) {
+            case TITLE -> prefs.flag(ANIMATE_TITLE_FLAG, true);
+            case PAUSE -> prefs.flag(ANIMATE_PAUSE_FLAG, true);
+            case NONE, OTHER -> false;
+        };
+    }
+
     public static boolean enter(Screen screen) {
         scope = Kind.NONE;
         scopeScreen = null;
@@ -132,7 +145,7 @@ public final class Menus {
             long now = System.nanoTime();
             Theme theme = Themes.current();
             MotionSpec motion = theme.motion();
-            boolean snap = !(motion.enabled() && UiPrefs.get().animations());
+            boolean snap = !(motion.enabled() && animated(kind, UiPrefs.get()));
             boolean fresh = screen != lastScreen;
             if (fresh) {
                 lastScreen = screen;

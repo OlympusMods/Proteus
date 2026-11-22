@@ -39,6 +39,14 @@ class MenusTest {
     }
 
     @Test
+    void titleAndPauseAnimationsHaveTheirOwnFlags() {
+        UiPrefs prefs = prefs("{\"options\": {\"menus.animate_title\": 0, \"menus.animate_pause\": 1}}");
+        assertEquals(false, Menus.animated(Menus.Kind.TITLE, prefs));
+        assertTrue(Menus.animated(Menus.Kind.PAUSE, prefs));
+        assertEquals(false, Menus.animated(Menus.Kind.OTHER, prefs));
+    }
+
+    @Test
     void iconsSitInsideTheButton() {
         int[] box = Menus.fitIcon(10, 20, 20, 20, 15, 15);
         assertArrayEquals(new int[] {14, 24, 12, 12}, box);
